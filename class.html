@@ -56,6 +56,7 @@
       <div class="row">
         <button id="again">🔀 Shuffle Again</button>
         <button id="dl">⬇ Download Image</button>
+        <button id="wa">📤 Share to WhatsApp</button>
         <button class="secondary" id="back">← Change Attendance</button>
       </div>
       <div class="note" id="note"></div>
@@ -269,6 +270,24 @@ $("dl").onclick = () => {
   a.download = "seating-arrangement.png";
   a.href = cv.toDataURL("image/png");
   document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- Share to WhatsApp ---------- */
+$("wa").onclick = async () => {
+  const data = cv.toDataURL("image/png").split(",")[1];
+  const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+  const file = new File([bytes], "seating-arrangement.png", {type:"image/png"});
+
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file]});
+    } catch(e){
+      if(e.name !== "AbortError") alert("Sharing failed. Use Download Image and attach it in WhatsApp.");
+    }
+  } else {
+    $("dl").click();
+    alert("This browser can't share images directly. The image is being downloaded; attach it in WhatsApp.");
+  }
 };
 </script>
 </body>
