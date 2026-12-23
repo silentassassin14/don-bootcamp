@@ -121,6 +121,15 @@ $("back").onclick = () => {
 $("again").onclick = generate;
 
 /* ---------- Seating logic ---------- */
+
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
 // Each inner list is one bench
 const BENCHES = [
   ["L1","L2"], ["L3","L4"], ["L5","L6"],
