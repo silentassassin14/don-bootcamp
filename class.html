@@ -121,26 +121,45 @@ $("back").onclick = () => {
 $("again").onclick = generate;
 
 /* ---------- Seating logic ---------- */
-function shuffle(a){
-  a = a.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]] = [a[j],a[i]];
-  }
-  return a;
+// Each inner list is one bench
+const BENCHES = [
+  ["L1","L2"], ["L3","L4"], ["L5","L6"],
+  ["R2","R3"], ["R4","R5","R6"], ["R7","R8"]
+];
+
+// All ways to split n students so every used bench has at least 2
+function layouts(n, i = 0){
+  if(i === BENCHES.length) return n === 0 ? [[]] : [];
+  const sizes = BENCHES[i].length === 3 ? [0,2,3] : [0,2];
+  return sizes.filter(k => k <= n)
+    .flatMap(k => layouts(n-k, i+1).map(rest => [k, ...rest]));
 }
 
 function generate(){
-  // 13 real seats; present students get random seats, the rest stay vacant
-  const seatIds = [];
-  LEFT.flat().forEach(n => seatIds.push("L"+n));
-  RIGHT.flat().forEach(n => { if(n!==null) seatIds.push("R"+n); });
   const people = shuffle(present);
-  const chosen = shuffle(seatIds).slice(0, people.length);
+  const allSeats = BENCHES.flat();
+  const options = layouts(people.length);
+  let chosen;
+
+  if(options.length){
+    const counts = options[Math.floor(Math.random()*options.length)];
+    chosen = BENCHES.flatMap((bench,i) => {
+      const k = counts[i];
+      if(k === 0) return [];
+      if(k === bench.length) return bench;
+      // 2 students on the 3-seater: keep them side by side
+      const start = Math.random() < 0.5 ? 0 : 1;
+      return bench.slice(start, start+2);
+    });
+  } else {
+    // only 1 student present
+    chosen = shuffle(allSeats).slice(0, people.length);
+  }
+
   const map = {};
   chosen.forEach((id,i) => map[id] = people[i]);
   draw(map);
-  $("sub2").textContent = `${present.length} present · ${seatIds.length - present.length} seat(s) vacant`;
+  $("sub2").textContent = `${present.length} present · ${allSeats.length - present.length} seat(s) vacant`;
   $("note").textContent = present.length === NAMES.length ? "" : "Absent students are not seated; their seats show as vacant.";
 }
 
