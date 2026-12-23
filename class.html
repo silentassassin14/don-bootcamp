@@ -151,7 +151,12 @@ function generate(){
   let chosen;
 
   if(options.length){
-    const counts = options[Math.floor(Math.random()*options.length)];
+    // keep only the layouts that use the front row the least
+    const front = c => c[0] + c[3];   // L1-L2 and R2-R3
+    const min = Math.min(...options.map(front));
+    const best = options.filter(c => front(c) === min);
+    const counts = best[Math.floor(Math.random()*best.length)];
+
     chosen = BENCHES.flatMap((bench,i) => {
       const k = counts[i];
       if(k === 0) return [];
@@ -161,8 +166,9 @@ function generate(){
       return bench.slice(start, start+2);
     });
   } else {
-    // only 1 student present
-    chosen = shuffle(allSeats).slice(0, people.length);
+    // only 1 student present: not in the front row
+    const back = allSeats.filter(s => !["L1","L2","R2","R3"].includes(s));
+    chosen = shuffle(back).slice(0, people.length);
   }
 
   const map = {};
