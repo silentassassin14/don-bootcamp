@@ -209,6 +209,28 @@ function wrap(text, maxW){
   return lines;
 }
 
+// Same capitalisation for every name; initials stay in capitals
+function pretty(name){
+  return name.replace(/[A-Za-z]+/g, p => p.length <= 2
+    ? p.toUpperCase()
+    : p[0].toUpperCase() + p.slice(1).toLowerCase());
+}
+
+// One size for all seats: the largest at which every name fits
+function nameSize(w, h){
+  let size = phone.matches ? 18 : 16;
+  for(; size > 10; size--){
+    ctx.font = `700 ${size}px system-ui, sans-serif`;
+    const fits = NAMES.every(n => {
+      const lines = wrap(pretty(n), w-8);
+      return lines.length*(size+3) <= h-28 &&
+             lines.every(l => ctx.measureText(l).width <= w-8);
+    });
+    if(fits) break;
+  }
+  return size;
+}
+  
 function seat(x, y, w, h, label, name){
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12);
   if(name){
@@ -226,20 +248,15 @@ function seat(x, y, w, h, label, name){
     ctx.fillText("vacant", x+w/2, y+h/2+12);
     return;
   }
-  let size = 16, lines;
+      const size = nameSize(w, h);
+  ctx.font = `700 ${size}px system-ui, sans-serif`;
+  const lines = wrap(pretty(name), w-8);
   const avail = h - 28;
-  if(phone.matches) size = 19;
-  for(; size >= 10; size--){
-    ctx.font = `700 ${size}px system-ui, sans-serif`;
-    lines = wrap(name, w-10);
-    if(lines.length*(size+3) <= avail && lines.every(l => ctx.measureText(l).width <= w-8)) break;
-  }
   ctx.fillStyle = "#1f2430";
   const lh = size+3, total = lines.length*lh;
   let ty = y+22 + (avail-total)/2 + size;
   lines.forEach(l => { ctx.fillText(l, x+w/2, ty); ty += lh; });
 }
-
 function draw(map){
   lastMap = map;
   const m = phone.matches;
